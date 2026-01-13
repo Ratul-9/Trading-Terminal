@@ -6,6 +6,9 @@
 #include "core/tick.hpp"
 #include "transport/ring_buffer.hpp"
 #include "engine/chart_service.hpp"
+#include "engine/distributor_service.hpp"
+#include "engine/ml_service.hpp"
+
 void simulator_producer(RingBuffer<Tick>& rb) {
     std::mt19937 rng{std::random_device{}()};
     std::uniform_real_distribution<double> price_move(-0.05, 0.05);
@@ -61,18 +64,22 @@ void ringbuffer_consumer(RingBuffer<Tick>& rb) {
         }
     }
 }
-
 int main() {
     RingBuffer<Tick> ring_buffer(4096);
-
+    RingBuffer<Tick> chart_buffer(4096);
+    RingBuffer<Tick> ml_buffer(4096);
     std::thread producer(simulator_producer, std::ref(ring_buffer));
-    ChartService chart_service(ring_buffer);
-    chart_service.start();
-    //std::thread consumer(ringbuffer_consumer, std::ref(ring_buffer));
 
+    Distributor distributor(ring_buffer, chart_buffer, ml_buffer);
+    distributor.start();
+    ChartService chart_service(chart_buffer);
+    MLService ml_service(ml_buffer);
+    ml_service.start();
+    chart_service.start();
     producer.join();
+    distributor.stop();
     chart_service.stop();
-    //consumer.join();
+    ml_service.stop();
 
     return 0;
 }

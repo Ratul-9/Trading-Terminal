@@ -3,8 +3,8 @@
 #include <zmq.hpp>
 #include <sstream>
 
-ChartService::ChartService(RingBuffer<Tick> &rb)
-    : ring_buffer(rb),
+ChartService::ChartService(RingBuffer<Tick> &chart)
+    : chart_buffer(chart),
     context(1),
     publisher(context, ZMQ_PUB)
 {
@@ -27,7 +27,7 @@ void ChartService::run(){
     uint64_t counter = 0;
 
     while(running){
-        if(!ring_buffer.pop(t))
+        if(!chart_buffer.pop(t))
             continue;
         
         if (t.symbol_id != 100)

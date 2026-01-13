@@ -21,7 +21,7 @@ class ChartService {
 
     private:
         void run();
-        RingBuffer<Tick> &ring_buffer;
+        RingBuffer<Tick> &chart_buffer;
         std::thread worker;
         std::atomic<bool> running{false};
 

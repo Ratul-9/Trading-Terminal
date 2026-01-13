@@ -11,7 +11,7 @@ public:
     bool push(const T& item) {
         size_t next = (write_idx + 1) % capacity;
         if (next == read_idx.load(std::memory_order_acquire)) {
-            return false; // buffer full
+            return false; 
         }
         buffer[write_idx] = item;
         write_idx = next;
@@ -20,7 +20,7 @@ public:
 
     bool pop(T& item) {
         if (read_idx.load(std::memory_order_relaxed) == write_idx) {
-            return false; // empty
+            return false; 
         }
         item = buffer[read_idx];
         read_idx = (read_idx + 1) % capacity;
